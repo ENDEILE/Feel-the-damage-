@@ -55,7 +55,8 @@ public final class DamageEventHandler {
 					config.computeDurationMs(damageTaken),
 					now
 			);
-			notifier.send(payload);
+			DamageChatMessages.notifyDamage(player, payload);
+			notifier.send(player, payload);
 		});
 	}
 

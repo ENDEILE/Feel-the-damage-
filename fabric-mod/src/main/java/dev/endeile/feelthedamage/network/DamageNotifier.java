@@ -3,6 +3,8 @@ package dev.endeile.feelthedamage.network;
 import com.google.gson.Gson;
 import dev.endeile.feelthedamage.FeelTheDamageMod;
 import dev.endeile.feelthedamage.config.ModConfig;
+import dev.endeile.feelthedamage.handler.DamageChatMessages;
+import net.minecraft.server.level.ServerPlayer;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -26,8 +28,9 @@ public class DamageNotifier {
 				.build();
 	}
 
-	public void send(DamagePayload payload) {
+	public void send(ServerPlayer player, DamagePayload payload) {
 		if (!config.enabled()) {
+			DamageChatMessages.notifyDisabled(player);
 			return;
 		}
 
@@ -50,20 +53,24 @@ public class DamageNotifier {
 									failures,
 									throwable.getMessage()
 							);
+							DamageChatMessages.notifyPhoneUnreachable(player, throwable.getMessage());
 						}
 						return;
 					}
 
 					consecutiveFailures.set(0);
+					int statusCode = response.statusCode();
 					if (config.debugLogging()) {
 						FeelTheDamageMod.LOGGER.info(
 								"Damage sent to phone (status {}): {} dmg, {}ms",
-								response.statusCode(),
+								statusCode,
 								payload.damage(),
 								payload.durationMs()
 						);
-					} else if (response.statusCode() >= 400) {
-						FeelTheDamageMod.LOGGER.warn("Phone returned HTTP {}", response.statusCode());
+						DamageChatMessages.notifySent(player, statusCode);
+					} else if (statusCode >= 400) {
+						FeelTheDamageMod.LOGGER.warn("Phone returned HTTP {}", statusCode);
+						DamageChatMessages.notifyPhoneUnreachable(player, "HTTP " + statusCode);
 					}
 				});
 	}
