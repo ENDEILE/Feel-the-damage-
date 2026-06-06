@@ -79,10 +79,29 @@ See [android-app/README.md](android-app/README.md) for the planned phone app imp
 
 ## Development
 
+Requires **Java 21** (JDK). On Windows: `winget install Microsoft.OpenJDK.21`
+
 ```bash
 cd fabric-mod
 ./gradlew runClient    # run Minecraft with the mod
 ./gradlew build        # build release JAR
+```
+
+### Test HTTP without Minecraft
+
+```powershell
+# Terminal 1
+.\scripts\mock-phone-server.ps1
+
+# Terminal 2
+.\scripts\test-damage-post.ps1
+```
+
+### Publish to GitHub
+
+```powershell
+gh auth login
+.\scripts\setup-github.ps1
 ```
 
 ## Limitations
