@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "feel-the-damage",
+	"version": "${version}",
+	"name": "Feel The Damage",
+	"description": "Sends Minecraft damage events to your phone over LAN so your Wear OS watch can vibrate.",
+	"authors": [
+		"ENDEILE"
+	],
+	"contact": {
+		"sources": "https://github.com/ENDEILE/feel-the-damage"
+	},
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.endeile.feelthedamage.FeelTheDamageMod"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.3",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
