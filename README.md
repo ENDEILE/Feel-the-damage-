@@ -13,8 +13,8 @@ Minecraft (PC)  --HTTP POST-->  Android phone app  --notification-->  Wear OS wa
 | Phase | Component | Status |
 |-------|-----------|--------|
 | 1 | Fabric mod (`fabric-mod/`) | Done |
-| 2 | Android phone app (`android-app/`) | Planned |
-| 3 | Wear OS companion (precise vibration, HUD) | Planned |
+| 2 | Android phone app (`android-app/`) | Done |
+| 3 | Wear OS companion (direct vibration via Data Layer) | Done |
 
 ## Requirements
 
@@ -56,7 +56,18 @@ On first run the mod creates `config/feel-the-damage.json`:
 }
 ```
 
-Set `phoneHost` to your phone's LAN IP address. Enable `debugLogging` to see HTTP results in the game log.
+Set `phoneHost` to your phone's LAN IP address (or use `/ftd phone <ip>` in chat). Enable `debugLogging` to see HTTP results in the game log.
+
+### Chat commands
+
+| Command | Description |
+|---------|-------------|
+| `/ftd phone <ip>` | Set phone IP and save to config |
+| `/ftd port <port>` | Set phone port (default `8787`) |
+| `/ftd status` | Show current phone address and enabled state |
+| `/ftd on` / `/ftd off` | Enable or disable damage notifications |
+
+Example: `/ftd phone 192.168.1.42`
 
 ## Damage API (phone app contract)
 
@@ -75,7 +86,7 @@ The mod sends `POST http://{phoneHost}:{phonePort}/damage` with JSON:
 }
 ```
 
-See [android-app/README.md](android-app/README.md) for the planned phone app implementation.
+See [android-app/README.md](android-app/README.md) for build and setup instructions.
 
 ## Development
 

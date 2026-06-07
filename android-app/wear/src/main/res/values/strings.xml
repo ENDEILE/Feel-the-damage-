@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FTD Watch</string>
+    <string name="status_ready">Receiver active</string>
+    <string name="status_hint">Close this screen. Vibration runs in the background while the phone app listens.</string>
+    <string name="test_vibration">Test vibration</string>
+</resources>

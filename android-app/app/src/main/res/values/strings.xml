@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Feel The Damage</string>
+    <string name="service_notification_title">Listening for Minecraft damage</string>
+    <string name="service_notification_text">Port %1$d on %2$s</string>
+    <string name="damage_notification_title">Damage!</string>
+    <string name="damage_notification_text">%1$.1f hearts from %2$s</string>
+    <string name="channel_service_name">Damage listener</string>
+    <string name="channel_service_description">Shows when the server is running in the background</string>
+    <string name="channel_damage_name">Damage alerts</string>
+    <string name="channel_damage_description">Vibrates when you take damage in Minecraft</string>
+</resources>

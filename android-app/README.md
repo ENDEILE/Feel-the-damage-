@@ -1,55 +1,92 @@
-# Feel The Damage — Android Phone App (Phase 2)
+# Feel The Damage — Android Phone App
 
-Companion app for the [Feel The Damage](../README.md) Fabric mod. Receives damage events over LAN and triggers Wear OS watch vibration via notification mirroring.
+Companion app for the [Feel The Damage](../README.md) Fabric mod. Receives damage events over LAN and sends them to the Wear OS watch over Bluetooth (Data Layer).
 
-## Planned features
+## Architecture
 
-- Foreground service with HTTP server on configurable port (default `8787`)
-- `POST /damage` endpoint matching the mod's JSON contract
-- Notification channel with vibration duration from `durationMs`
-- Minimal UI: server status, LAN IP, port, test vibration button
-- Battery optimization exemption hint
+```
+Minecraft (PC) --HTTP--> phone app --Data Layer--> watch app --Vibrator--> watch
+```
+
+No notification mirroring — the watch vibrates directly with minimal delay.
+
+## Modules
+
+| Module | Device | Role |
+|--------|--------|------|
+| `app` | Phone | HTTP server, forwards damage to watch |
+| `wear` | Wear OS watch | Receives message, vibrates locally |
+| `shared` | — | JSON protocol shared by both apps |
+
+## Requirements
+
+- Android 8.0+ phone (API 26)
+- Wear OS 3+ watch (API 30)
+- Phone and PC on the same Wi-Fi
+- Phone and watch paired via Bluetooth
+- **Both** phone and watch apps installed
+
+## Build
+
+Open `android-app` in Android Studio.
+
+### Phone app
+
+```powershell
+cd android-app
+.\gradlew.bat :app:assembleDebug
+```
+
+APK: `app\build\outputs\apk\debug\app-debug.apk`
+
+### Watch app
+
+In Android Studio, select your watch as the run target (or paired emulator), then Run the **wear** configuration.
+
+Or:
+
+```powershell
+.\gradlew.bat :wear:assembleDebug
+adb -s <watch-id> install wear\build\outputs\apk\debug\wear-debug.apk
+```
+
+**Important:** Open the watch app once after install so it registers with the phone.
+
+## Usage
+
+1. Install **wear** app on the watch, open it once
+2. Install **app** on the phone
+3. Phone app should show **Watch: Connected**
+4. Tap **Start** on the phone
+5. Set Minecraft IP: `/ftd phone 192.168.x.x`
+6. **Test watch vibration** — only the watch should vibrate (no notification sound)
+7. Play Minecraft
 
 ## API
 
 ### `POST /damage`
 
-**Request body:**
+Same JSON contract as the Fabric mod. Response: `200 OK` (empty body).
 
-```json
-{
-  "player": "Steve",
-  "damage": 4.0,
-  "baseDamage": 5.0,
-  "blocked": false,
-  "sourceType": "mob",
-  "sourceId": "minecraft:zombie",
-  "durationMs": 120,
-  "timestamp": 1717689600000
-}
-```
+### `GET /health`
 
-**Response:** `200 OK` (empty body)
+Returns `{"status":"ok"}`.
 
-### `GET /health` (planned)
+## Tech stack
 
-Returns `{"status":"ok"}` for connectivity checks from the mod or UI.
+- Kotlin, Jetpack Compose (phone UI)
+- NanoHTTPD (HTTP server on phone)
+- Google Play services Wearable Data Layer (phone → watch)
+- Direct `Vibrator` on watch (no notifications for damage)
 
-## Wear OS without watch app
+## Troubleshooting
 
-The phone app posts a short notification with a custom vibration pattern. Wear OS mirrors phone notifications by default, so the watch vibrates without installing anything on the watch.
+| Issue | Fix |
+|-------|-----|
+| Watch: Not connected | Open watch app, check Bluetooth pairing |
+| No vibration | Run **Test watch vibration**, check watch app is installed |
+| Minecraft can't reach phone | Same Wi-Fi, phone app **Start**, correct IP |
 
-Requirements on the watch:
+## Phase 3 (future)
 
-- Connected to the phone (Bluetooth or Wi-Fi)
-- Notification mirroring enabled in Wear OS settings
-
-## Phase 3: Watch companion
-
-A future `wear` module will use the Wearable Data Layer API (`MessageClient`) for precise vibration patterns and optional HUD integration. The phone app will try the watch companion first and fall back to notification mirroring.
-
-## Tech stack (planned)
-
-- Kotlin
-- Ktor or NanoHTTPD for embedded HTTP server
-- Foreground Service + notification channels
+Per-damage-type vibration patterns and optional HUD on watch.
